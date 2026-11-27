@@ -1,4 +1,4 @@
-# vue-suggestion-vue3
+#  vue3-suggestion-vue
 
 Компонент поля ввода с выпадающим списком подсказок для **Vue 3 + TypeScript**.
 
@@ -21,19 +21,19 @@
 ## 📦 Установка
 
 ```bash
-npm install vue-suggestion-vue3
+npm install  vue3-suggestion-vue
 ```
 
 Или через yarn:
 
 ```bash
-yarn add vue-suggestion-vue3
+yarn add  vue3-suggestion-vue
 ```
 
 Или через pnpm:
 
 ```bash
-pnpm add vue-suggestion-vue3
+pnpm add  vue3-suggestion-vue
 ```
 
 ---
@@ -45,8 +45,8 @@ pnpm add vue-suggestion-vue3
 ```ts
 // main.ts
 import { createApp } from 'vue'
-import VueSuggestion from 'vue-suggestion-vue3'
-import 'vue-suggestion-vue3/dist/vue-suggestion.css'
+import VueSuggestion from ' vue3-suggestion-vue'
+import ' vue3-suggestion-vue/dist/vue-suggestion.css'
 
 import App from './App.vue'
 
@@ -63,8 +63,8 @@ app.mount('#app')
 
 ```vue
 <script setup lang="ts">
-import { VueSuggestion } from 'vue-suggestion-vue3'
-import 'vue-suggestion-vue3/dist/vue-suggestion.css'
+import { VueSuggestion } from ' vue3-suggestion-vue'
+import ' vue3-suggestion-vue/dist/vue-suggestion.css'
 </script>
 
 <template>
@@ -79,10 +79,10 @@ import 'vue-suggestion-vue3/dist/vue-suggestion.css'
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { VueSuggestion } from 'vue-suggestion-vue3'
-import type { SuggestionItem } from 'vue-suggestion-vue3'
+import { VueSuggestion } from ' vue3-suggestion-vue'
+import type { SuggestionItem } from ' vue3-suggestion-vue'
 import ItemTemplate from './ItemTemplate.vue'
-import 'vue-suggestion-vue3/dist/vue-suggestion.css'
+import ' vue3-suggestion-vue/dist/vue-suggestion.css'
 
 const item = ref<SuggestionItem | null>(null)
 
@@ -127,7 +127,7 @@ function onSelected(selected: SuggestionItem): void {
 
 ```vue
 <script setup lang="ts">
-import type { SuggestionItem } from 'vue-suggestion-vue3'
+import type { SuggestionItem } from ' vue3-suggestion-vue'
 
 defineProps<{
   item: SuggestionItem
@@ -162,8 +162,8 @@ defineProps<{
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { VueSuggestion } from 'vue-suggestion-vue3'
-import type { SuggestionItem } from 'vue-suggestion-vue3'
+import { VueSuggestion } from ' vue3-suggestion-vue'
+import type { SuggestionItem } from ' vue3-suggestion-vue'
 import ItemTemplate from './ItemTemplate.vue'
 
 const item = ref<SuggestionItem | null>(null)
@@ -223,8 +223,8 @@ async function onChanged(text: string): Promise<void> {
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { VueSuggestion } from 'vue-suggestion-vue3'
-import type { SuggestionItem } from 'vue-suggestion-vue3'
+import { VueSuggestion } from ' vue3-suggestion-vue'
+import type { SuggestionItem } from ' vue3-suggestion-vue'
 
 const item = ref<SuggestionItem | null>(null)
 
@@ -463,8 +463,8 @@ export default {
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { VueSuggestion } from 'vue-suggestion-vue3'
-import type { SuggestionItem } from 'vue-suggestion-vue3'
+import { VueSuggestion } from ' vue3-suggestion-vue'
+import type { SuggestionItem } from ' vue3-suggestion-vue'
 import ItemTemplate from './ItemTemplate.vue'
 
 const item = ref<SuggestionItem | null>(null)
@@ -492,7 +492,7 @@ function setLabel(item: SuggestionItem): string {
 ```bash
 # Клонировать репозиторий
 git clone <your-repo-url>
-cd vue-suggestion-vue3
+cd  vue3-suggestion-vue
 
 # Установить зависимости
 npm install
