@@ -6,9 +6,7 @@ import {
   watch
 } from 'vue'
 
-import type {
-  Component,
-} from 'vue'
+import type { Component } from 'vue'
 
 import type {
   InputOptions,
@@ -18,53 +16,53 @@ import type {
   SuggestionOptions
 } from '../types'
 
-// Default options
-const defaultInputOptions: InputOptions = {
+// ---------------------------------------------------------------------------
+// Props — только типы, без ссылок на локальные переменные
+// ---------------------------------------------------------------------------
+const props = defineProps<{
+  modelValue?: SuggestionItem | string | number | null
+  itemTemplate?: Component | null
+  minLen?: number
+  setLabel?: (item: SuggestionItem) => string
+  items?: SuggestionItem[]
+  disabled?: boolean
+  loading?: boolean
+  styleClasses?: string | string[] | Record<string, boolean>
+  inputOptions?: InputOptions
+  suggestionOptions?: SuggestionOptions
+}>()
+
+// ---------------------------------------------------------------------------
+// Дефолты через computed — это решает проблему с локальными переменными
+// ---------------------------------------------------------------------------
+const mergedInputOptions = computed<InputOptions>(() => ({
   id: '',
   maxlength: 100,
   type: 'search',
   placeholder: '',
   styleClasses: '',
-  wrapperStyleClasses: ''
-}
+  wrapperStyleClasses: '',
+  ...props.inputOptions
+}))
 
-const defaultSuggestionOptions: SuggestionOptions = {
+const mergedSuggestionOptions = computed<SuggestionOptions>(() => ({
   listStyleClasses: '',
   groupStyleClasses: '',
   groupHeaderStyleClasses: '',
   itemWrapperStyleClasses: '',
-  itemStyleClasses: ''
-}
+  itemStyleClasses: '',
+  ...props.suggestionOptions
+}))
 
-// Props
-const props = withDefaults(
-  defineProps<{
-    modelValue?: SuggestionItem | string | number | null
-    itemTemplate?: Component | null
-    minLen?: number
-    setLabel?: (item: SuggestionItem) => string
-    items?: SuggestionItem[]
-    disabled?: boolean
-    loading?: boolean
-    styleClasses?: string | string[] | Record<string, boolean>
-    inputOptions?: InputOptions
-    suggestionOptions?: SuggestionOptions
-  }>(),
-  {
-    modelValue: null,
-    itemTemplate: null,
-    minLen: 2,
-    setLabel: (item: SuggestionItem) => item as string,
-    items: () => [],
-    disabled: false,
-    loading: false,
-    styleClasses: '',
-    inputOptions: () => ({ ...defaultInputOptions }),
-    suggestionOptions: () => ({ ...defaultSuggestionOptions })
-  }
+const mergedMinLen = computed(() => props.minLen ?? 2)
+
+const mergedSetLabel = computed(
+  () => props.setLabel ?? ((item: SuggestionItem) => String(item))
 )
 
+// ---------------------------------------------------------------------------
 // Emits
+// ---------------------------------------------------------------------------
 const emit = defineEmits<{
   (e: 'update:modelValue', value: SuggestionItem | null): void
   (e: 'selected', item: SuggestionItem): void
@@ -77,12 +75,16 @@ const emit = defineEmits<{
   (e: 'enter', item: SuggestionItem | undefined): void
 }>()
 
+// ---------------------------------------------------------------------------
 // Reactive state
+// ---------------------------------------------------------------------------
 const searchText = ref('')
 const showList = ref(false)
 const cursor = ref(0)
 
+// ---------------------------------------------------------------------------
 // Computed
+// ---------------------------------------------------------------------------
 const itemGroups = computed<ItemGroup[]>(() => {
   return props.items.reduce<ItemGroup[]>((prv, crr, index) => {
     const groupName = crr.suggestionGroup || ''
@@ -103,14 +105,21 @@ const itemGroups = computed<ItemGroup[]>(() => {
   }, [])
 })
 
+// ---------------------------------------------------------------------------
 // Methods
+// ---------------------------------------------------------------------------
 function isAbleToShowList(): boolean {
-  return (searchText.value || '').length >= props.minLen && props.items.length > 0
+  return (
+    (searchText.value || '').length >= mergedMinLen.value &&
+    props.items.length > 0
+  )
 }
 
 function checkMissingProps(): void {
   if (!props.itemTemplate) {
-    console.warn('You need to pass `itemTemplate` as the suggestion list item template')
+    console.warn(
+      'You need to pass `itemTemplate` as the suggestion list item template'
+    )
   }
 }
 
@@ -131,7 +140,7 @@ function focus(): void {
 
 function blur(): void {
   emit('blur', searchText.value)
-  // set timeout for the click event to work
+  // timeout чтобы событие клика по элементу списка успело сработать
   setTimeout(() => {
     showList.value = false
   }, 200)
@@ -139,7 +148,7 @@ function blur(): void {
 
 function selectItem(item: NormalizedItem): void {
   if (item) {
-    searchText.value = props.setLabel(item)
+    searchText.value = mergedSetLabel.value(item)
     emit('selected', item)
   }
   emit('update:modelValue', item)
@@ -167,7 +176,9 @@ function keyEnter(): void {
   emit('enter', props.items[cursor.value])
 }
 
+// ---------------------------------------------------------------------------
 // Watchers
+// ---------------------------------------------------------------------------
 watch(
   () => props.modelValue,
   value => {
@@ -175,7 +186,7 @@ watch(
       return
     }
     if (typeof value === 'object') {
-      searchText.value = props.setLabel(value as SuggestionItem)
+      searchText.value = mergedSetLabel.value(value as SuggestionItem)
     }
   },
   { deep: true }
@@ -188,28 +199,34 @@ watch(
   }
 )
 
+// ---------------------------------------------------------------------------
 // Lifecycle
+// ---------------------------------------------------------------------------
 onMounted(() => {
   checkMissingProps()
-  if (props.modelValue) {
-    if (typeof props.modelValue === 'object') {
-      searchText.value = props.setLabel(props.modelValue as SuggestionItem)
-    }
+  if (props.modelValue && typeof props.modelValue === 'object') {
+    searchText.value = mergedSetLabel.value(props.modelValue as SuggestionItem)
   }
 })
 </script>
 
 <template>
   <div :class="[styleClasses, 'vue-suggestion']">
-    <div :class="[{ vs__selected: modelValue }, inputOptions.wrapperStyleClasses, 'vs__input-group']">
+    <div
+      :class="[
+        { vs__selected: modelValue },
+        mergedInputOptions.wrapperStyleClasses,
+        'vs__input-group'
+      ]"
+    >
       <input
         v-model="searchText"
-        :type="inputOptions.type"
-        :class="[inputOptions.styleClasses, 'vs__input']"
-        :placeholder="inputOptions.placeholder"
+        :type="mergedInputOptions.type"
+        :class="[mergedInputOptions.styleClasses, 'vs__input']"
+        :placeholder="mergedInputOptions.placeholder"
         :disabled="disabled"
-        :maxlength="inputOptions.maxlength"
-        :id="inputOptions.id"
+        :maxlength="mergedInputOptions.maxlength"
+        :id="mergedInputOptions.id"
         @search="clear"
         @blur="blur"
         @focus="focus"
@@ -220,19 +237,24 @@ onMounted(() => {
       />
       <slot name="input-append" />
     </div>
+
     <slot v-if="loading" name="loading">
       <div class="vs__loading">Loading...</div>
     </slot>
+
     <slot v-else-if="showList" name="suggestionList">
-      <div :class="[suggestionOptions.listStyleClasses, 'vs__list']">
+      <div :class="[mergedSuggestionOptions.listStyleClasses, 'vs__list']">
         <div
           v-for="(group, index) in itemGroups"
-          :class="suggestionOptions.groupStyleClasses"
+          :class="mergedSuggestionOptions.groupStyleClasses"
           :key="index"
         >
           <div
             v-if="itemGroups.length > 1 || group.header"
-            :class="[suggestionOptions.groupHeaderStyleClasses, 'vs__group-header']"
+            :class="[
+              mergedSuggestionOptions.groupHeaderStyleClasses,
+              'vs__group-header'
+            ]"
           >
             {{ group.header }}
           </div>
@@ -241,19 +263,19 @@ onMounted(() => {
             :key="item.vsItemIndex"
             :class="[
               { 'vs__item-active': item.vsItemIndex === cursor },
-              suggestionOptions.itemWrapperStyleClasses,
-              'vs__list-item',
+              mergedSuggestionOptions.itemWrapperStyleClasses,
+              'vs__list-item'
             ]"
             @click="selectItem(item)"
             @mouseover="cursor = item.vsItemIndex"
           >
-            <div :class="suggestionOptions.itemStyleClasses">
+            <div :class="mergedSuggestionOptions.itemStyleClasses">
               <component
                 v-if="itemTemplate"
                 :is="itemTemplate"
                 :item="item"
               />
-              <span v-else>{{ setLabel(item) }}</span>
+              <span v-else>{{ mergedSetLabel(item) }}</span>
             </div>
           </div>
         </div>
