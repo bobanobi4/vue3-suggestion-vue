@@ -1,5 +1,5 @@
 {
-  "name": "vue-suggestion-vue3",
+  "name": "vue3-suggestion-vue",
   "version": "3.0.0",
   "description": "Suggestion list input for Vue 3",
   "type": "module",
