@@ -27,7 +27,14 @@
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "release": "bash scripts/release.sh",
+    "release:patch": "release-it patch --ci",
+    "release:minor": "release-it minor --ci",
+    "release:major": "release-it major --ci",
+    "deploy:release": "bash scripts/deploy-release.sh",
+    "prepare": "husky install",
+    "changelog": "npx auto-changelog -p"
   },
   "keywords": [
     "vue",
@@ -48,6 +55,17 @@
     "vite": "^5.0.0",
     "vite-plugin-dts": "^3.7.0",
     "vue": "^3.4.0",
-    "vue-tsc": "^1.8.0"
+    "vue-tsc": "^1.8.0",
+    "@commitlint/cli": "^18.4.3",
+    "@commitlint/config-conventional": "^18.4.3",
+    "@release-it/conventional-changelog": "^8.0.1",
+    "auto-changelog": "^2.4.0",
+    "husky": "^8.0.3",
+    "release-it": "^17.0.1"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
   }
 }

@@ -35,3 +35,9 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# release-it
+.release-it.json.bak
+
+# husky
+.husky/_
