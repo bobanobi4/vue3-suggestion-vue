@@ -1,6 +1,6 @@
 {
   "name": "vue3-suggestion-vue",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Suggestion list input for Vue 3",
   "type": "module",
   "files": [
